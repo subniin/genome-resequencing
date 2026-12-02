@@ -250,6 +250,9 @@ SSAKE contig 한 벌(19402개, N=10^7, L 30, SNP 0.5%, o 15)을 k만 바꿔 평�
 - [x] 벤치마크 Greedy Overlap
 - [x] 실험 단계 0~6 실행과 결과 정리
 - [x] 다수결 연장 (단계 5 조건 충족, 실행 완료. 효과 없음, 3.4절·4.7절)
+- [x] 2차 회의 조건 재실험 (N=100,000, M=10,000, L=100, coverage 10, SNP 0.1%, o=50, D=2, repeat 없음). N을 1만~10만, SNP 비율을 0.1~2%로 바꿔 SSAKE와 Greedy를 비교했다. 정확도, SNP recall, precision은 모두 1.0이고 시간만 달랐다(N=10만에서 SSAKE 0.03초, Greedy 26초). 실행은 `scripts/run_followup.py`, 그래프는 `scripts/plot_followup.py`.
+- [x] C 구현(`c/`). SSAKE는 다수결 연장과 2-bit 압축을 뺀 단순판이다. 생성기와 조립 결과가 C++ 판과 같음을 확인했다.
+- [ ] 생성기·평가기 공유 후 실험 조건과 평가지표 확정, N·SNP 비율별 정확도·속도 그래프 정리
 
 ## 7. 참고
 
