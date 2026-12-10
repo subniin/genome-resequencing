@@ -4,6 +4,9 @@ evaluates, and records time and memory.
 Usage: python -u scripts/run_experiments.py [--steps 0 1 2 3 4 5 6]
 Writes results/step{N}.csv. Build artifacts go to build/, data to data/.
 
+Builds the C sources in c/. Steps 0-6 are the earlier L=50 experiments (results/step*.csv were
+produced by the C++ version); the current baseline is scripts/run_followup.py.
+
 Base case (step 0): N=100000, L=50, coverage 10, SNP 0.1%, o=ceil(L/2), D=2.
 Step 1 keeps the base case but sets N = M*L/coverage, so M = 2e4 .. 2e7 (N = 1e5 .. 1e8).
 """
@@ -18,7 +21,7 @@ import time
 import psutil
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-BUILD = os.path.join(ROOT, "build")
+BUILD = os.path.join(ROOT, "build", "c")
 DATA = os.path.join(ROOT, "data")
 RESULTS = os.path.join(ROOT, "results")
 SEED = 1
@@ -56,8 +59,8 @@ def build_tools():
     os.makedirs(BUILD, exist_ok=True)
     for src in ["gen_reference", "gen_reads", "ssake", "greedy_overlap", "evaluate"]:
         subprocess.run(
-            ["g++", "-O2", "-std=c++17", "-static",
-             os.path.join(ROOT, "src", src + ".cpp"), "-o", exe(src)],
+            ["gcc", "-O2", "-std=c11", "-static",
+             os.path.join(ROOT, "c", src + ".c"), "-o", exe(src), "-lm"],
             check=True,
         )
 
@@ -106,11 +109,8 @@ def run_case(step, variable, value, tool, N, L, coverage, snp_count, o,
                     "--out", run_dir], check=True)
     reads = os.path.join(run_dir, "reads.txt")
     contigs = os.path.join(run_dir, f"contigs_{tool}.fa")
-    # "ssake_vote" is the same binary with the majority-vote extension switched on.
-    binary = "ssake" if tool.startswith("ssake") else tool
-    vote_args = ["--vote", "1"] if tool == "ssake_vote" else []
     seconds, peak_mb, _ = run_measured(
-        [exe(binary), "--reads", reads, "--o", str(o), "--D", str(D), *vote_args, "--out", contigs])
+        [exe(tool), "--reads", reads, "--o", str(o), "--D", str(D), "--out", contigs])
 
     out = subprocess.run(
         [exe("evaluate"), "--contigs", contigs, "--ref", ref,
@@ -208,9 +208,6 @@ def step5():
         for t in TOOLS:
             rows.append(run_case(5, "D", d, t, N_BASE, L_DEFAULT, COV_DEFAULT,
                                  snps_for(N_BASE), default_o(L_DEFAULT), D=d, err=0.01))
-    for err in [0, 0.005, 0.01, 0.02]:
-        rows.append(run_case(5, "err", err, "ssake_vote", N_BASE, L_DEFAULT, COV_DEFAULT,
-                             snps_for(N_BASE), default_o(L_DEFAULT), err=err))
     return rows
 
 
