@@ -119,7 +119,7 @@ SNP 비율은 정확도와 시간에 거의 영향이 없습니다. contig 수�
 
 ## 5. 시행착오 (이전 C++ 버전, L=50 기준)
 
-아래 값은 `src/`의 C++ 버전으로 얻었고 `results/step0.csv` ~ `step6.csv`에 있습니다.
+아래 값은 이전 C++ 버전(커밋 `929361f`의 `src/`)으로 얻었고 `results/step0.csv` ~ `step6.csv`에 있습니다.
 
 - **다수결 연장**: 겹치는 read가 다음 글자를 투표하게 했지만 오류율 1%에서 contig 4,844 → 4,705로 거의 효과가 없었습니다. 대부분 후보를 못 찾아 연장이 끝났기 때문입니다. C 버전에서는 뺐습니다.
 - **평가기 anchor 길이**: k=14에서는 우연한 일치 때문에 오조립 8,157건이 잘못 잡혔습니다. k=24로 늘려 42건이 됐습니다 (`results/eval_k_check.csv`).
@@ -141,6 +141,7 @@ python scripts/plot_followup.py
 조립기를 직접 실행할 때:
 
 ```
+mkdir -p build/c
 gcc -O2 -std=c11 c/ssake.c -o build/c/ssake.exe
 build/c/ssake.exe --reads reads.txt --o 50 --D 2 --out contigs.fa
 ```
@@ -152,7 +153,6 @@ build/c/ssake.exe --reads reads.txt --o 50 --D 2 --out contigs.fa
 | `c/` | 현재 구현: 생성기 2개, 조립기 2개, 평가기 |
 | `scripts/` | 실험·그래프 스크립트. `run_experiments.py`, `plot.py`는 L=50 단계 0~6용 |
 | `results/` | 결과 CSV와 그래프 |
-| `src/`, `tests/` | 이전 C++ 버전과 단위 테스트 (더 이상 사용하지 않음) |
 | `docs/` | 설계 당시 계획 문서 |
 
 ## 8. 남은 일
